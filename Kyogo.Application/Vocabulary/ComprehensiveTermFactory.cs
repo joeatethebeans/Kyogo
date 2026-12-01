@@ -11,10 +11,9 @@ public sealed class ComprehensiveTermFactory(ITermRepository termRepository, ITe
     public async Task<ComprehensiveTerm> GetAsync(UserId userId, TermId termId,
         CancellationToken cancellationToken = default)
     {
-        Task<Term> termTask = termRepository.GetAsync(termId, cancellationToken);
-        Task<TermModification?> termModificationTask = termModificationRepository.GetAsync(userId, termId, cancellationToken);
-        Task<IReadOnlyCollection<Progress>> progressTask = progressRepository.GetAllByUserByTermAsync(userId, termId, cancellationToken);
-        await Task.WhenAll(termTask, termModificationTask, progressTask);
-        return new ComprehensiveTerm(termTask.Result, termModificationTask.Result, progressTask.Result);
+        Term term = await termRepository.GetAsync(termId, cancellationToken);
+        TermModification? termModification = await termModificationRepository.GetAsync(userId, termId, cancellationToken);
+        IReadOnlyCollection<Progress> progress = await progressRepository.GetAllByUserByTermAsync(userId, termId, cancellationToken);
+        return new ComprehensiveTerm(term, termModification, progress);
     }
 }

@@ -10,26 +10,23 @@ public sealed class StudyRegimentService(IDeckRepository deckRepository, IDeckSu
 {
     public async Task<IReadOnlyCollection<TermId>> GetTermsAsync(UserId userId, CancellationToken cancellationToken = default)
     {
-        Task<IReadOnlyCollection<DeckSubscription>> subscriptionsTask = deckSubscriptionRepository.GetAllByUserAsync(userId, cancellationToken);
-        Task<IReadOnlyCollection<Progress>> progressTask = progressRepository.GetAllByUserAsync(userId, cancellationToken);
-        await Task.WhenAll(subscriptionsTask, progressTask);
-        var decksTask = deckRepository.GetManyAsync(subscriptionsTask.Result.Select(x => x.DeckId), cancellationToken);
-        var subDecksTask = deckRepository.GetSubDecksOfManyAsync(subscriptionsTask.Result.Select(x => x.DeckId), cancellationToken);
-        await Task.WhenAll(subDecksTask, decksTask);
-        List<Deck> decks = decksTask.Result.ToList();
-        decks.AddRange(subDecksTask.Result);
+        IReadOnlyCollection<DeckSubscription> subscriptions = await deckSubscriptionRepository.GetAllByUserAsync(userId, cancellationToken);
+        IReadOnlyCollection<Progress> progress = await progressRepository.GetAllByUserAsync(userId, cancellationToken);
+        IReadOnlyCollection<Deck> decks = await deckRepository.GetManyAsync(subscriptions.Select(x => x.DeckId), cancellationToken);
+        IReadOnlyCollection<Deck> subDecks = await deckRepository.GetSubDecksOfManyAsync(subscriptions.Select(x => x.DeckId), cancellationToken);
+        List<Deck> decksList = decks.ToList();
+        decksList.AddRange(subDecks);
         HashSet<TermId> terms = [];
-        foreach (Deck deck in decks)
+        foreach (Deck deck in decksList)
             terms.UnionWith(deck.Terms);
-        terms.UnionWith(progressTask.Result.Select(x => x.TermId));
+        terms.UnionWith(progress.Select(x => x.TermId));
         return terms;
     }
 
     public async Task<IReadOnlyCollection<TermId>> GetNewTermsAsync(UserId userId, CancellationToken cancellationToken = default)
     {
-        var termsTask = GetTermsAsync(userId, cancellationToken);
-        Task<IReadOnlyCollection<Progress>> progressTask = progressRepository.GetAllByUserAsync(userId, cancellationToken);
-        await Task.WhenAll(termsTask, progressTask);
-        return termsTask.Result.Except(progressTask.Result.Select(x => x.TermId)).ToList();
+        IReadOnlyCollection<TermId> terms = await GetTermsAsync(userId, cancellationToken);
+        IReadOnlyCollection<Progress> progress = await progressRepository.GetAllByUserAsync(userId, cancellationToken);
+        return terms.Except(progress.Select(x => x.TermId)).ToList();
     }
 }
