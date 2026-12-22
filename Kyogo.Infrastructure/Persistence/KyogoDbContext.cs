@@ -28,6 +28,10 @@ public class KyogoDbContext(DbContextOptions<KyogoDbContext> options) : DbContex
     
     public DbSet<Deck> Decks { get; set; }
     
+    public DbSet<DeckTerm> DeckTerms { get; set; }
+    
+    public DbSet<DeckKanji> DeckKanji { get; set; }
+    
     public DbSet<DeckSubscription>  DeckSubscriptions { get; set; }
     
     public DbSet<TermModification>  TermModifications { get; set; }

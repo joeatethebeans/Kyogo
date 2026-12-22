@@ -12,13 +12,8 @@ public sealed class StudyRegimentService(IDeckRepository deckRepository, IDeckSu
     {
         IReadOnlyCollection<DeckSubscription> subscriptions = await deckSubscriptionRepository.GetAllByUserAsync(userId, cancellationToken);
         IReadOnlyCollection<Progress> progress = await progressRepository.GetAllByUserAsync(userId, cancellationToken);
-        IReadOnlyCollection<Deck> decks = await deckRepository.GetManyAsync(subscriptions.Select(x => x.DeckId), cancellationToken);
-        IReadOnlyCollection<Deck> subDecks = await deckRepository.GetSubDecksOfManyAsync(subscriptions.Select(x => x.DeckId), cancellationToken);
-        List<Deck> decksList = decks.ToList();
-        decksList.AddRange(subDecks);
-        HashSet<TermId> terms = [];
-        foreach (Deck deck in decksList)
-            terms.UnionWith(deck.Terms);
+        IReadOnlySet<TermId> deckTerms = await deckRepository.GetTermIdsForDecksAsync(subscriptions.Select(x => x.DeckId), includeSubDecks: true, cancellationToken);
+        HashSet<TermId> terms = [..deckTerms];
         terms.UnionWith(progress.Select(x => x.TermId));
         return terms;
     }
