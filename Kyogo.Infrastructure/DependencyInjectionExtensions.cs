@@ -22,6 +22,7 @@ public static class DependencyInjectionExtensions
         services.AddScoped<IProgressRepository, ProgressRepository>();
         services.AddScoped<IRefinementCacheRepository, RefinementCacheRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddScoped<IReviewLogRepository, ReviewLogRepository>();
         services.AddScoped<ITermModificationRepository, TermModificationRepository>();
         services.AddScoped<ITermRepository, TermRepository>();
         services.AddScoped<IUserRepository, UserRepository>();

@@ -20,6 +20,13 @@ public sealed class ProgressRepository(KyogoDbContext context) : IProgressReposi
     public async Task<Progress?> GetByUserByTermByCardTypeAsync(UserId ownerId, TermId termId, CardType cardType, CancellationToken cancellationToken = default)
         => await context.ProgressRecords.FirstOrDefaultAsync(x => x.OwnerId == ownerId && x.TermId == termId && x.CardType == cardType, cancellationToken);
 
+    public async Task<IReadOnlyList<Progress>> GetDueAsync(UserId ownerId, DateTimeOffset now, int limit, CancellationToken cancellationToken = default)
+        => await context.ProgressRecords
+            .Where(x => x.OwnerId == ownerId && x.DueDate <= now)
+            .OrderBy(x => x.Interval)
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+
     public Task<IReadOnlySet<TermId>> GetTermsWithAllKanjiInRegimentAsync(UserId userId, CancellationToken cancellationToken = default)
         => throw new NotImplementedException("Requires the deck_kanji table and the study regiment, which are not yet implemented.");
 

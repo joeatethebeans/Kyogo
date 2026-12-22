@@ -25,6 +25,12 @@ public sealed class Progress
     
     public TimeSpan? RetainedInterval { get; private set; }
     
+    public decimal Ease { get; private set; } = DefaultEase;
+    
+    public const decimal DefaultEase = 2.50m;
+    
+    public const decimal MinimumEase = 1.30m;
+    
     private static readonly TimeSpan[] LearningSteps = [
         TimeSpan.FromMinutes(3),
         TimeSpan.FromMinutes(5),
@@ -51,6 +57,22 @@ public sealed class Progress
     private static readonly TimeSpan LearningEasyBreakoutInterval = TimeSpan.FromDays(2);
 
     private const double RelearningBreakoutModifier = 0.4;
+    
+    private const double EasyBonus = 1.3;
+
+    public static Progress CreateNew(UserId ownerId, TermId termId, CardType cardType, DateTimeOffset now)
+    {
+        Progress progress = new()
+        {
+            Id = new ProgressId(Guid.NewGuid()),
+            OwnerId = ownerId,
+            TermId = termId,
+            CardType = cardType
+        };
+        progress.TransitionStage(ProgressStage.Learning);
+        progress.DueDate = now;
+        return progress;
+    }
 
     public void TransitionStage(ProgressStage stage)
     {
@@ -78,10 +100,38 @@ public sealed class Progress
         Stage = stage;
     }
     
-    public void ApplyGrade(AnswerGrade grade)
+    public ReviewLog ApplyGrade(AnswerGrade grade, DateTimeOffset now, int? responseTimeMs = null)
+    {
+        ProgressStage stageBefore = Stage;
+        TimeSpan intervalBefore = Interval;
+        decimal easeBefore = Ease;
+        
+        ApplyGradeToSchedule(grade, now);
+        
+        return new ReviewLog
+        {
+            Id = new ReviewLogId(Guid.NewGuid()),
+            ProgressRecordId = Id,
+            ReviewedAt = now,
+            Grade = grade,
+            StageBefore = stageBefore,
+            IntervalBefore = intervalBefore,
+            IntervalAfter = Interval,
+            EaseBefore = easeBefore,
+            EaseAfter = Ease,
+            ResponseTimeMs = responseTimeMs
+        };
+    }
+    
+    private void ApplyGradeToSchedule(AnswerGrade grade, DateTimeOffset now)
     {
         if (Stage == ProgressStage.Reviewing)
         {
+            if (RetainedInterval is not null)
+            {
+                Interval = RetainedInterval.Value;
+                RetainedInterval = null;
+            }
             switch (grade)
             {
                 case AnswerGrade.Nothing or AnswerGrade.Something:
@@ -92,10 +142,11 @@ public sealed class Progress
                     Interval = VeryHardRedoInterval;
                     break;
                 default:
-                    Interval *= GetIntervalModifier(grade);
+                    Interval *= GetReviewIntervalModifier(grade);
                     break;
             }
-            DueDate = DateTime.UtcNow + Interval;
+            Ease = Math.Max(MinimumEase, Ease + GetEaseChange(grade));
+            DueDate = now + Interval;
             return;
         }
         TimeSpan[] steps = Stage == ProgressStage.Learning ? LearningSteps : RelearningSteps;
@@ -104,7 +155,7 @@ public sealed class Progress
         Interval = steps[Step.Value];
         if (grade is not (AnswerGrade.Good or AnswerGrade.Easy) || Step < steps.Length - 1)
         {
-            DueDate = DateTime.UtcNow + Interval;
+            DueDate = now + Interval;
             return;
         }
         if (Stage == ProgressStage.Learning || RetainedInterval is null)
@@ -116,7 +167,7 @@ public sealed class Progress
         }
         TransitionStage(ProgressStage.Reviewing);
         Step = null;
-        DueDate = DateTime.UtcNow + Interval;
+        DueDate = now + Interval;
     }
 
     private static int GetStepChange(AnswerGrade grade)
@@ -131,15 +182,25 @@ public sealed class Progress
             _ => throw new ArgumentOutOfRangeException(nameof(grade), grade, null)
         };
     
-    private static double GetIntervalModifier(AnswerGrade grade)
+    private double GetReviewIntervalModifier(AnswerGrade grade)
         => grade switch
         {
-            AnswerGrade.Nothing => 0.3,
-            AnswerGrade.Something => 0.6,
             AnswerGrade.VeryHard => 0.8,
-            AnswerGrade.Hard => 1.25,
-            AnswerGrade.Good => 1.8,
-            AnswerGrade.Easy => 2.75,
+            AnswerGrade.Hard => 1.2,
+            AnswerGrade.Good => (double)Ease,
+            AnswerGrade.Easy => (double)Ease * EasyBonus,
+            _ => throw new ArgumentOutOfRangeException(nameof(grade), grade, null)
+        };
+    
+    private static decimal GetEaseChange(AnswerGrade grade)
+        => grade switch
+        {
+            AnswerGrade.Nothing => -0.20m,
+            AnswerGrade.Something => -0.20m,
+            AnswerGrade.VeryHard => -0.15m,
+            AnswerGrade.Hard => -0.15m,
+            AnswerGrade.Good => 0m,
+            AnswerGrade.Easy => 0.15m,
             _ => throw new ArgumentOutOfRangeException(nameof(grade), grade, null)
         };
 }

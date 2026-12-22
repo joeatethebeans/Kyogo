@@ -38,6 +38,8 @@ public class KyogoDbContext(DbContextOptions<KyogoDbContext> options) : DbContex
     
     public DbSet<Progress> ProgressRecords { get; set; }
     
+    public DbSet<ReviewLog> ReviewLogs { get; set; }
+    
     public DbSet<RefreshToken> RefreshTokens { get; set; }
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
