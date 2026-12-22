@@ -14,5 +14,10 @@ public sealed class DeckSubscriptionConfiguration : IEntityTypeConfiguration<Dec
         builder.Property(x => x.DeckId).HasConversion(x => x.Value, x => new DeckId(x));
         
         builder.Property(x => x.UserId).HasConversion(x => x.Value, x => new UserId(x));
+
+        builder.HasOne<Deck>().WithMany().HasForeignKey(x => x.DeckId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasIndex(x => x.UserId);
     }
 }
