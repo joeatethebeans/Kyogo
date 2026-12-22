@@ -9,8 +9,8 @@ public sealed class RefreshTokenRepository(KyogoDbContext context) : IRefreshTok
     public async Task<RefreshToken?> GetAsync(RefreshTokenId id, CancellationToken cancellationToken = default)
         => await context.RefreshTokens.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
-    public async Task<RefreshToken?> GetByRawTokenAsync(string rawToken, CancellationToken cancellationToken = default)
-        => await context.RefreshTokens.FirstOrDefaultAsync(x => x.RawToken == rawToken, cancellationToken);
+    public async Task<RefreshToken?> GetByTokenHashAsync(byte[] tokenHash, CancellationToken cancellationToken = default)
+        => await context.RefreshTokens.FirstOrDefaultAsync(x => x.TokenHash == tokenHash, cancellationToken);
 
     public async Task AddAsync(RefreshToken refreshToken, CancellationToken cancellationToken = default)
         => await context.RefreshTokens.AddAsync(refreshToken, cancellationToken);

@@ -19,24 +19,25 @@ public sealed class TokenExchangeServiceTests
         Id = default,
         Username = string.Empty,
         Email = string.Empty,
-        PasswordHash = string.Empty
+        PasswordHash = string.Empty,
+        CreatedAt = DateTime.UtcNow
     };
 
-    private static readonly RefreshToken AnyRefreshToken = new RefreshToken
+    private static readonly IssuedRefreshToken AnyRefreshToken = new (new ()
     {
         Id = default,
-        RawToken = string.Empty,
+        TokenHash = [],
         UserId = default,
         Created = default,
         Expires = default,
         Revoked = false
-    };
+    }, string.Empty);
     
     private static RefreshToken GetValidRefreshToken()
         => new RefreshToken
         {
             Id = default,
-            RawToken = string.Empty,
+            TokenHash = [],
             UserId = default,
             Created = default,
             Expires = DateTime.UtcNow.AddMinutes(1),
@@ -52,7 +53,7 @@ public sealed class TokenExchangeServiceTests
         TokenExchangeResult result = await _tokenExchangeService.ExchangeTokenAsync(new RefreshToken
         {
             Id = default,
-            RawToken = string.Empty,
+            TokenHash = [],
             UserId = default,
             Created = default,
             Expires = default,
@@ -67,7 +68,7 @@ public sealed class TokenExchangeServiceTests
         TokenExchangeResult result = await _tokenExchangeService.ExchangeTokenAsync(new RefreshToken
         {
             Id = default,
-            RawToken = string.Empty,
+            TokenHash = [],
             UserId = default,
             Created = default,
             Expires = DateTime.UtcNow.Subtract(TimeSpan.FromMinutes(1)),
@@ -108,7 +109,7 @@ public sealed class TokenExchangeServiceTests
     public async Task ExchangeByRawTokenAsync_RefreshTokenNotFound_ReturnsRefreshTokenNotFoundState()
     {
         _mockRefreshTokenRepository
-            .Setup(x => x.GetByRawTokenAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Setup(x => x.GetByTokenHashAsync(It.IsAny<byte[]>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(null as RefreshToken);
         TokenExchangeResult result = await _tokenExchangeService.ExchangeByRawTokenAsync(string.Empty);
         Assert.Equal(TokenExchangeResultState.RefreshTokenNotFound, result.State);
@@ -118,7 +119,7 @@ public sealed class TokenExchangeServiceTests
     public async Task ExchangeByRawTokenAsync_ValidRawToken_ReturnsExchangedStateAndTokens()
     {
         _mockRefreshTokenRepository
-            .Setup(x => x.GetByRawTokenAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Setup(x => x.GetByTokenHashAsync(It.IsAny<byte[]>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(GetValidRefreshToken());
         _mockUserRepository
             .Setup(x => x.GetByIdAsync(It.IsAny<UserId>(), It.IsAny<CancellationToken>()))

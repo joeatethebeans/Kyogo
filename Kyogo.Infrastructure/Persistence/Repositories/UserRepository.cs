@@ -10,12 +10,17 @@ public sealed class UserRepository(KyogoDbContext context) : IUserRepository
         => await context.Users.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
     public async Task<User?> GetByUsernameAsync(string username, CancellationToken cancellationToken = default)
-        =>  await context.Users.FirstOrDefaultAsync(x => x.Username == username, cancellationToken);
+        =>  await context.Users.FirstOrDefaultAsync(x => x.Username.ToLower() == username.ToLower(), cancellationToken);
     
     public async Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
-        => await context.Users.FirstOrDefaultAsync(x => x.Email == email, cancellationToken);
+        => await context.Users.FirstOrDefaultAsync(x => x.Email.ToLower() == email.ToLower(), cancellationToken);
 
     public async Task AddAsync(User user, CancellationToken cancellationToken = default)
         => await context.Users.AddAsync(user, cancellationToken);
 
+    public Task RemoveAsync(User user, CancellationToken cancellationToken = default)
+    {
+        context.Users.Remove(user);
+        return Task.CompletedTask;
+    }
 }

@@ -33,14 +33,18 @@ public sealed class JwtTokenGeneratorService(IOptions<JwtSettings> settings) : I
         return new Token(new JwtSecurityTokenHandler().WriteToken(token));
     }
 
-    public RefreshToken GenerateRefreshToken(User user)
-        => new()
+    public IssuedRefreshToken GenerateRefreshToken(User user)
+    {
+        string rawToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+        RefreshToken refreshToken = new()
         {
             Id = new RefreshTokenId(Guid.NewGuid()),
-            RawToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64)),
+            TokenHash = RefreshTokenHasher.Hash(rawToken),
             UserId = user.Id,
             Created = DateTime.UtcNow,
             Expires = DateTime.UtcNow.AddMinutes(settings.Value.RefreshTokenExpiration),
             Revoked = false
         };
+        return new IssuedRefreshToken(refreshToken, rawToken);
+    }
 }

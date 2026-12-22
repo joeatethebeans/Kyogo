@@ -5,5 +5,5 @@ namespace Kyogo.Application.Authentication.Tokens;
 public interface ITokenGeneratorService
 {
     public Token GenerateToken(User user);
-    public RefreshToken GenerateRefreshToken(User user);
+    public IssuedRefreshToken GenerateRefreshToken(User user);
 }

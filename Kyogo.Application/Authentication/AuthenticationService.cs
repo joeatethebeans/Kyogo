@@ -6,22 +6,27 @@ namespace Kyogo.Application.Authentication;
 
 public sealed class AuthenticationService(IUserRepository userRepository, ITokenGeneratorService tokenGeneratorService, IUnitOfWork unitOfWork, IRefreshTokenRepository refreshTokenRepository)
 {
-    public async Task<RegisterResult> RegisterAsync(string username, string email, string password, CancellationToken cancellationToken = default)
+    public async Task<RegisterResult> RegisterAsync(string username, string email, string password, bool privacyNoticeAccepted, CancellationToken cancellationToken = default)
     {
+        if (!privacyNoticeAccepted)
+            return new RegisterResult(RegisterResultState.PrivacyNoticeNotAccepted, null, null);
         if (await userRepository.GetByUsernameAsync(username, cancellationToken) is not null)
             return new RegisterResult(RegisterResultState.UsernameTaken, null, null);
         if (await userRepository.GetByEmailAsync(email, cancellationToken) is not null)
             return new RegisterResult(RegisterResultState.EmailInUse, null, null);
+        DateTime now =  DateTime.UtcNow;
         User registering = new User()
         {   
             Id = new UserId(Guid.NewGuid()),
             Username = username,
             Email = email,
-            PasswordHash = BCrypt.Net.BCrypt.EnhancedHashPassword(password)
+            PasswordHash = BCrypt.Net.BCrypt.EnhancedHashPassword(password),
+            CreatedAt = now,
+            PrivacyNoticeAcceptedAt = now
         };
-        RefreshToken refreshToken = tokenGeneratorService.GenerateRefreshToken(registering);
+        IssuedRefreshToken refreshToken = tokenGeneratorService.GenerateRefreshToken(registering);
         await userRepository.AddAsync(registering, cancellationToken);
-        await refreshTokenRepository.AddAsync(refreshToken, cancellationToken);
+        await refreshTokenRepository.AddAsync(refreshToken.RefreshToken, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return new RegisterResult(RegisterResultState.Success, tokenGeneratorService.GenerateToken(registering), refreshToken);
     }
@@ -43,8 +48,8 @@ public sealed class AuthenticationService(IUserRepository userRepository, IToken
         if (!BCrypt.Net.BCrypt.EnhancedVerify(password, user.PasswordHash))
             return new LoginResult(LoginResultState.IncorrectPassword, null, null);
 
-        RefreshToken refreshToken = tokenGeneratorService.GenerateRefreshToken(user);
-        await refreshTokenRepository.AddAsync(refreshToken, cancellationToken);
+        IssuedRefreshToken refreshToken = tokenGeneratorService.GenerateRefreshToken(user);
+        await refreshTokenRepository.AddAsync(refreshToken.RefreshToken, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return new LoginResult(LoginResultState.Success, tokenGeneratorService.GenerateToken(user), refreshToken);
     }

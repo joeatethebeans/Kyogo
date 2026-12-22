@@ -27,7 +27,8 @@ public sealed class JwtTokenGeneratorServiceTests
         Id = new UserId(Guid.NewGuid()),
         Username = string.Empty,
         Email = string.Empty,
-        PasswordHash = string.Empty
+        PasswordHash = string.Empty,
+        CreatedAt =  DateTime.UtcNow,
     };
 
     private const int AcceptableTickVariance = 10000000;
@@ -73,22 +74,22 @@ public sealed class JwtTokenGeneratorServiceTests
     [Fact]
     public void GenerateRefreshToken_ReturnsValidToken()
     {
-        RefreshToken generatedToken = _jwtTokenGeneratorService.GenerateRefreshToken(_user);
+        IssuedRefreshToken generatedToken = _jwtTokenGeneratorService.GenerateRefreshToken(_user);
         DateTime expectedCreation = DateTime.UtcNow;
         DateTime expectedExpiry = DateTime.UtcNow.AddMinutes(_jwtSettings.RefreshTokenExpiration);
-        Assert.False(string.IsNullOrEmpty(generatedToken.RawToken));
-        Assert.Equal(_user.Id, generatedToken.UserId);
-        Assert.True(Math.Abs(expectedCreation.Ticks - generatedToken.Created.Ticks) < AcceptableTickVariance);
-        Assert.True(Math.Abs(expectedExpiry.Ticks - generatedToken.Expires.Ticks) < AcceptableTickVariance);
-        Assert.False(generatedToken.Revoked);
+        Assert.False(string.IsNullOrEmpty(generatedToken.RawRefreshToken));
+        Assert.Equal(_user.Id, generatedToken.RefreshToken.UserId);
+        Assert.True(Math.Abs(expectedCreation.Ticks - generatedToken.RefreshToken.Created.Ticks) < AcceptableTickVariance);
+        Assert.True(Math.Abs(expectedExpiry.Ticks - generatedToken.RefreshToken.Expires.Ticks) < AcceptableTickVariance);
+        Assert.False(generatedToken.RefreshToken.Revoked);
     }
 
     [Fact]
     public void GenerateRefreshToken_ReturnsUniqueTokens()
     {
-        RefreshToken generatedTokenA = _jwtTokenGeneratorService.GenerateRefreshToken(_user);
-        RefreshToken generatedTokenB = _jwtTokenGeneratorService.GenerateRefreshToken(_user);
-        Assert.NotEqual(generatedTokenA.Id, generatedTokenB.Id);
-        Assert.NotEqual(generatedTokenA.RawToken, generatedTokenB.RawToken);
+        IssuedRefreshToken generatedTokenA = _jwtTokenGeneratorService.GenerateRefreshToken(_user);
+        IssuedRefreshToken generatedTokenB = _jwtTokenGeneratorService.GenerateRefreshToken(_user);
+        Assert.NotEqual(generatedTokenA.RefreshToken.Id, generatedTokenB.RefreshToken.Id);
+        Assert.NotEqual(generatedTokenA.RawRefreshToken, generatedTokenB.RawRefreshToken);
     }
 }

@@ -4,5 +4,6 @@ public enum RegisterResultState
 {
     UsernameTaken,
     EmailInUse,
+    PrivacyNoticeNotAccepted,
     Success
 }

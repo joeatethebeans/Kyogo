@@ -12,9 +12,9 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(x => x.Id).HasConversion(x => x.Value, x => new UserId(x));
         
         builder.Property(x => x.Username).HasMaxLength(32);
-        builder.HasIndex(x => x.Username).IsUnique();
         
         builder.Property(x => x.Email).HasMaxLength(254);
-        builder.HasIndex(x => x.Email).IsUnique();
+
+        builder.Property(x => x.CreatedAt).HasDefaultValueSql("now()");
     }
 }

@@ -7,7 +7,7 @@ public sealed class TokenExchangeService(IUserRepository userRepository, ITokenG
 {
     public async Task<TokenExchangeResult> ExchangeByRawTokenAsync(string rawRefreshToken, CancellationToken cancellationToken = default)
     {
-        RefreshToken? refreshToken = await refreshTokenRepository.GetByRawTokenAsync(rawRefreshToken, cancellationToken);
+        RefreshToken? refreshToken = await refreshTokenRepository.GetByTokenHashAsync(RefreshTokenHasher.Hash(rawRefreshToken), cancellationToken);
         return refreshToken is null
             ? new TokenExchangeResult(TokenExchangeResultState.RefreshTokenNotFound, null, null)
             : await ExchangeTokenAsync(refreshToken, cancellationToken);
@@ -23,8 +23,8 @@ public sealed class TokenExchangeService(IUserRepository userRepository, ITokenG
         User? user = await userRepository.GetByIdAsync(refreshToken.UserId, cancellationToken);
         if (user is null)
             return new TokenExchangeResult(TokenExchangeResultState.UserNotFound, null, null);
-        RefreshToken newRefreshToken = tokenGeneratorService.GenerateRefreshToken(user);
-        await refreshTokenRepository.AddAsync(newRefreshToken, cancellationToken);
+        IssuedRefreshToken newRefreshToken = tokenGeneratorService.GenerateRefreshToken(user);
+        await refreshTokenRepository.AddAsync(newRefreshToken.RefreshToken, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return new TokenExchangeResult(TokenExchangeResultState.Exchanged, newRefreshToken, tokenGeneratorService.GenerateToken(user));
     }
