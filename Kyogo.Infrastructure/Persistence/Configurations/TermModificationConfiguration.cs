@@ -28,7 +28,8 @@ public sealed class TermModificationConfiguration : IEntityTypeConfiguration<Ter
             additionBuilder.Property(x => x.Tags)
                 .HasConversion(
                     x => x.Select(y => y.ToString()).ToArray(),
-                    x => x.Select(Enum.Parse<SenseTag>).ToList()
+                    x => x.Select(Enum.Parse<SenseTag>).ToList(),
+                    SequenceValueComparer.Create<IList<SenseTag>, SenseTag>()
                 );
             
             additionBuilder.OwnsMany(x => x.Glosses, glossBuilder =>
@@ -50,7 +51,8 @@ public sealed class TermModificationConfiguration : IEntityTypeConfiguration<Ter
             modificationBuilder.Property(x => x.TagsOverride)
                 .HasConversion(
                     x => x == null ? null : x.Select(y => y.ToString()).ToArray(),
-                    x => x == null ? null : x.Select(Enum.Parse<SenseTag>).ToList()
+                    x => x == null ? null : x.Select(Enum.Parse<SenseTag>).ToList(),
+                    SequenceValueComparer.Create<IList<SenseTag>, SenseTag>()
                 );
             
             modificationBuilder.OwnsMany(x => x.GlossAdditions, glossAdditionBuilder =>

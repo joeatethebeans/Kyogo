@@ -17,8 +17,10 @@ public static class DependencyInjectionExtensions
         
         services.AddScoped<IDeckRepository, DeckRepository>();
         services.AddScoped<IDeckSubscriptionRepository, DeckSubscriptionRepository>();
+        services.AddScoped<IDictionaryReleaseRepository, DictionaryReleaseRepository>();
         services.AddScoped<IKanjiRepository, KanjiRepository>();
         services.AddScoped<IProgressRepository, ProgressRepository>();
+        services.AddScoped<IRefinementCacheRepository, RefinementCacheRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<ITermModificationRepository, TermModificationRepository>();
         services.AddScoped<ITermRepository, TermRepository>();

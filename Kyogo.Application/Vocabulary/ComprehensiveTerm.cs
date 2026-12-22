@@ -22,7 +22,7 @@ public sealed class ComprehensiveTerm
        Id = term.Id;
        Components = term.Components;
        List<ComprehensiveTermSense> senses = [];
-       foreach (Sense sense in term.Senses)
+       foreach (Sense sense in term.Senses.OrderBy(x => x.Position))
            senses.Add(new ComprehensiveTermSense(sense, modification?.SenseModifications.FirstOrDefault(x => x.SenseId == sense.Id)));
        if (modification != null)
        {

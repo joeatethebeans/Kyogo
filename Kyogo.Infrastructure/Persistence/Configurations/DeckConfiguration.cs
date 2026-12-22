@@ -27,13 +27,15 @@ public sealed class DeckConfiguration : IEntityTypeConfiguration<Deck>
         builder.Property(x => x.Terms)
             .HasConversion(
                 x => x.Select(t => t.Value).ToArray(),
-                x => x.Select(t => new TermId(t)).ToList()
+                x => x.Select(t => new TermId(t)).ToList(),
+                SequenceValueComparer.Create<IList<TermId>, TermId>()
             );
         
         builder.Property(x => x.Kanji)
             .HasConversion(
                 x => x.Select(k => k.Value).ToArray(),
-                x => x.Select(k => new KanjiId(k)).ToList()
+                x => x.Select(k => new KanjiId(k)).ToList(),
+                SequenceValueComparer.Create<IList<KanjiId>, KanjiId>()
             );
         
         builder.HasDiscriminator<string>("deck_type")

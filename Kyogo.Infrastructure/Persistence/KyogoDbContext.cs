@@ -1,9 +1,11 @@
 using System.Reflection;
 using Kyogo.Application.Authentication.Tokens;
+using Kyogo.Application.Dictionary;
 using Kyogo.Application.SpacedRepetition;
 using Kyogo.Application.Vocabulary.Modifications;
 using Kyogo.Domain.Characters;
 using Kyogo.Domain.Decks;
+using Kyogo.Domain.Dictionary;
 using Kyogo.Domain.Users;
 using Kyogo.Domain.Vocabulary;
 using Microsoft.EntityFrameworkCore;
@@ -14,7 +16,13 @@ public class KyogoDbContext(DbContextOptions<KyogoDbContext> options) : DbContex
 {
     public DbSet<User> Users { get; set; }
     
+    public DbSet<DictionaryRelease> DictionaryReleases { get; set; }
+    
     public DbSet<Term> Terms { get; set; }
+    
+    public DbSet<TermKanji> TermKanji { get; set; }
+    
+    public DbSet<RefinementCacheEntry> RefinementCache { get; set; }
     
     public DbSet<Kanji> Kanji { get; set; }
     

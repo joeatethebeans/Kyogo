@@ -1,4 +1,5 @@
 using Kyogo.Domain.Characters;
+using Kyogo.Domain.Dictionary;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -14,19 +15,29 @@ public sealed class KanjiConfiguration : IEntityTypeConfiguration<Kanji>
         builder.Property(x => x.OnyoumiReadings)
             .HasConversion(
                 x => x.ToArray(),
-                x => x.ToList()
+                x => x.ToList(),
+                SequenceValueComparer.Create<IReadOnlyList<string>, string>()
             );
         
         builder.Property(x => x.KunyoumiReadings)
             .HasConversion(
                 x => x.ToArray(),
-                x => x.ToList()
+                x => x.ToList(),
+                SequenceValueComparer.Create<IReadOnlyList<string>, string>()
             );
         
         builder.Property(x => x.Meanings)
             .HasConversion(
                 x => x.ToArray(),
-                x => x.ToList()
+                x => x.ToList(),
+                SequenceValueComparer.Create<IReadOnlyList<string>, string>()
             );
+
+        builder.Property(x => x.RetiredInReleaseId)
+            .HasConversion(
+                x => x.HasValue ? x.Value.Value : (Guid?)null,
+                x => x.HasValue ? new DictionaryReleaseId(x.Value) : null
+            );
+        builder.HasOne<DictionaryRelease>().WithMany().HasForeignKey(x => x.RetiredInReleaseId);
     }
 }

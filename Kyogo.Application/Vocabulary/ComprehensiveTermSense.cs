@@ -22,7 +22,7 @@ public sealed class ComprehensiveTermSense
         Id = sense.Id;
         PartOfSpeech = modification?.PartOfSpeechOverride ??  sense.PartOfSpeech;
         List<ComprehensiveGloss> glosses = [];
-        foreach (Gloss gloss in sense.Glosses)
+        foreach (Gloss gloss in sense.Glosses.OrderBy(x => x.Position))
         {
             GlossModification? glossModification = modification?.GlossModifications.FirstOrDefault(x => x.ModifyGlossId == gloss.Id);
             glosses.Add(new ComprehensiveGloss 
