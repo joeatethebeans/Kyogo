@@ -1,4 +1,6 @@
 using Kyogo.Application.Vocabulary.Modifications;
+using Kyogo.Application.Vocabulary.Modifications.Glosses;
+using Kyogo.Application.Vocabulary.Modifications.Senses;
 using Kyogo.Domain.Users;
 using Kyogo.Domain.Vocabulary;
 using Kyogo.Domain.Vocabulary.Glosses;
@@ -15,11 +17,17 @@ public sealed class TermModificationConfiguration : IEntityTypeConfiguration<Ter
         builder.HasKey(x => new {x.TermId, x.OwnerId});
         
         builder.Property(x => x.TermId).HasConversion(x => x.Value, x => new TermId(x));
+        builder.HasOne<Term>().WithMany().HasForeignKey(x => x.TermId).OnDelete(DeleteBehavior.Cascade);
         
         builder.Property(x => x.OwnerId).HasConversion(x => x.Value, x => new UserId(x));
+        builder.HasOne<User>().WithMany().HasForeignKey(x => x.OwnerId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(x => x.OwnerId);
 
         builder.OwnsMany(x => x.SenseAdditions, additionBuilder =>
         {
+            additionBuilder.ToTable("sense_additions");
+            additionBuilder.WithOwner().HasForeignKey("TermId", "OwnerId");
+            
             additionBuilder.HasKey(x => x.Id);
             additionBuilder.Property(x => x.Id).HasConversion(x => x.Value, x => new SenseId(x));
             
@@ -34,6 +42,8 @@ public sealed class TermModificationConfiguration : IEntityTypeConfiguration<Ter
             
             additionBuilder.OwnsMany(x => x.Glosses, glossBuilder =>
             {
+                glossBuilder.ToTable("custom_glosses");
+                
                 glossBuilder.HasKey(x => x.Id);
                 glossBuilder.Property(x => x.Id).HasConversion(x  => x.Value, x => new GlossId(x));
         
@@ -43,8 +53,12 @@ public sealed class TermModificationConfiguration : IEntityTypeConfiguration<Ter
 
         builder.OwnsMany(x => x.SenseModifications, modificationBuilder =>
         {
-            modificationBuilder.HasKey(x => x.SenseId);
+            modificationBuilder.ToTable("sense_modifications");
+            modificationBuilder.WithOwner().HasForeignKey("TermId", "OwnerId");
+            
+            modificationBuilder.HasKey("TermId", "OwnerId", nameof(SenseModification.SenseId));
             modificationBuilder.Property(x => x.SenseId).HasConversion(x => x.Value, x => new SenseId(x));
+            modificationBuilder.HasIndex(x => x.SenseId);
             
             modificationBuilder.Property(x => x.PartOfSpeechOverride).HasConversion<string?>();
 
@@ -57,6 +71,9 @@ public sealed class TermModificationConfiguration : IEntityTypeConfiguration<Ter
             
             modificationBuilder.OwnsMany(x => x.GlossAdditions, glossAdditionBuilder =>
             {
+                glossAdditionBuilder.ToTable("gloss_additions");
+                glossAdditionBuilder.WithOwner().HasForeignKey("TermId", "OwnerId", "SenseId");
+                
                 glossAdditionBuilder.HasKey(x => x.Id);
                 glossAdditionBuilder.Property(x => x.Id).HasConversion(x  => x.Value, x => new GlossId(x));
         
@@ -65,7 +82,10 @@ public sealed class TermModificationConfiguration : IEntityTypeConfiguration<Ter
             
             modificationBuilder.OwnsMany(x => x.GlossModifications, glossModificationBuilder =>
             {
-                glossModificationBuilder.HasKey(x => x.ModifyGlossId);
+                glossModificationBuilder.ToTable("gloss_modifications");
+                glossModificationBuilder.WithOwner().HasForeignKey("TermId", "OwnerId", "SenseId");
+                
+                glossModificationBuilder.HasKey("TermId", "OwnerId", "SenseId", nameof(GlossModification.ModifyGlossId));
                 glossModificationBuilder.Property(x => x.ModifyGlossId).HasConversion(x  => x.Value, x => new GlossId(x));
         
                 glossModificationBuilder.Property(x => x.TextOverride).HasMaxLength(64);
@@ -73,14 +93,20 @@ public sealed class TermModificationConfiguration : IEntityTypeConfiguration<Ter
             
             modificationBuilder.OwnsMany(x => x.GlossRemovals, glossRemovalBuilder =>
             {
-                glossRemovalBuilder.HasKey(x => x.RemoveGlossId);
+                glossRemovalBuilder.ToTable("gloss_removals");
+                glossRemovalBuilder.WithOwner().HasForeignKey("TermId", "OwnerId", "SenseId");
+                
+                glossRemovalBuilder.HasKey("TermId", "OwnerId", "SenseId", nameof(GlossRemoval.RemoveGlossId));
                 glossRemovalBuilder.Property(x => x.RemoveGlossId).HasConversion(x  => x.Value, x => new GlossId(x));
             });
         });
 
         builder.OwnsMany(x => x.SenseRemovals, removalBuilder =>
         {
-            removalBuilder.HasKey(x => x.RemoveSenseId);
+            removalBuilder.ToTable("sense_removals");
+            removalBuilder.WithOwner().HasForeignKey("TermId", "OwnerId");
+            
+            removalBuilder.HasKey("TermId", "OwnerId", nameof(SenseRemoval.RemoveSenseId));
             removalBuilder.Property(x => x.RemoveSenseId).HasConversion(x => x.Value, x => new SenseId(x));
         });
     }

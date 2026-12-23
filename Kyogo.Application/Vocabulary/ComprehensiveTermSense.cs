@@ -17,6 +17,10 @@ public sealed class ComprehensiveTermSense
     
     public IReadOnlyCollection<SenseTag> Tags { get; init; }
     
+    public IReadOnlyList<GlossModification> UnmatchedGlossModifications { get; init; } = [];
+    
+    public IReadOnlyList<GlossRemoval> UnmatchedGlossRemovals { get; init; } = [];
+    
     public ComprehensiveTermSense(Sense sense, SenseModification? modification)
     {
         Id = sense.Id;
@@ -24,7 +28,7 @@ public sealed class ComprehensiveTermSense
         List<ComprehensiveGloss> glosses = [];
         foreach (Gloss gloss in sense.Glosses.OrderBy(x => x.Position))
         {
-            GlossModification? glossModification = modification?.GlossModifications.FirstOrDefault(x => x.ModifyGlossId == gloss.Id);
+            GlossModification? glossModification = modification?.GlossModifications.FirstOrDefault(x => x.ModifyGlossId == gloss.Id && !x.IsUnmatched);
             glosses.Add(new ComprehensiveGloss 
                 { 
                     Id = gloss.Id, 
@@ -34,7 +38,7 @@ public sealed class ComprehensiveTermSense
         }
         if (modification != null)
         {
-            foreach (GlossRemoval removal in modification.GlossRemovals)
+            foreach (GlossRemoval removal in modification.GlossRemovals.Where(x => !x.IsUnmatched))
                 glosses.RemoveAll(x => x.Id == removal.RemoveGlossId);
             foreach(GlossAddition addition in modification.GlossAdditions.OrderByDescending(x => x.InsertionIndex).ToList())
                 glosses.Insert(addition.InsertionIndex, new ComprehensiveGloss
@@ -47,13 +51,15 @@ public sealed class ComprehensiveTermSense
         Glosses = glosses;
         Common = modification?.CommonOverride ?? sense.Common;
         Tags = modification?.TagsOverride?.ToList() ?? sense.Tags;
+        UnmatchedGlossModifications = modification?.GlossModifications.Where(x => x.IsUnmatched).ToList() ?? [];
+        UnmatchedGlossRemovals = modification?.GlossRemovals.Where(x => x.IsUnmatched).ToList() ?? [];
     }
     
     public ComprehensiveTermSense(SenseAddition senseAddition)
     {
         Id = senseAddition.Id;
         PartOfSpeech = senseAddition.PartOfSpeech;
-        Glosses = senseAddition.Glosses.Select(x => new ComprehensiveGloss { Id = x.Id, Text = x.Text, Primary = x.Primary }).ToList();
+        Glosses = senseAddition.Glosses.OrderBy(x => x.Position).Select(x => new ComprehensiveGloss { Id = x.Id, Text = x.Text, Primary = x.Primary }).ToList();
         Common = senseAddition.Common;
         Tags = senseAddition.Tags.ToList();
     }

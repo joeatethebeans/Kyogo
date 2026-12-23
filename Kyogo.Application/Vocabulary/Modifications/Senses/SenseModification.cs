@@ -18,4 +18,6 @@ public sealed class SenseModification
     public bool? CommonOverride { get; set; }
 
     public IList<SenseTag>? TagsOverride { get; set; }
+    
+    public bool IsUnmatched { get; set; }
 }

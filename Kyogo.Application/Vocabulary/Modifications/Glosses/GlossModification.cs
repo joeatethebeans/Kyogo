@@ -9,4 +9,6 @@ public sealed class GlossModification
     public string? TextOverride { get; set; }
     
     public bool? PrimaryOverride { get; set; }
+    
+    public bool IsUnmatched { get; set; }
 }
