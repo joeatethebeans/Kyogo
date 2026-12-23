@@ -21,7 +21,7 @@ public sealed class TermConfiguration : IEntityTypeConfiguration<Term>
 
         builder.Property(x => x.DictionaryReleaseId)
             .HasConversion(x => x.Value, x => new DictionaryReleaseId(x));
-        builder.HasOne<DictionaryRelease>().WithMany().HasForeignKey(x => x.DictionaryReleaseId);
+        builder.HasOne<DictionaryRelease>().WithMany().HasForeignKey(x => x.DictionaryReleaseId).OnDelete(DeleteBehavior.Restrict);
 
         builder.Property(x => x.RetiredInReleaseId)
             .HasConversion(
@@ -45,6 +45,7 @@ public sealed class TermConfiguration : IEntityTypeConfiguration<Term>
             formBuilder.ToTable("term_forms");
             formBuilder.WithOwner().HasForeignKey("TermId");
             formBuilder.HasKey("TermId", nameof(TermForm.Position));
+            formBuilder.Property(x => x.Position).ValueGeneratedNever();
             formBuilder.HasIndex(x => new { x.Written, x.Reading });
         });
         
