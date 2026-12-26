@@ -68,6 +68,8 @@ public sealed class TermModificationConfiguration : IEntityTypeConfiguration<Ter
                     x => x == null ? null : x.Select(Enum.Parse<SenseTag>).ToList(),
                     SequenceValueComparer.Create<IList<SenseTag>, SenseTag>()
                 );
+
+            modificationBuilder.Property(x => x.IsUnmatched).HasDefaultValue(false);
             
             modificationBuilder.OwnsMany(x => x.GlossAdditions, glossAdditionBuilder =>
             {
@@ -89,6 +91,7 @@ public sealed class TermModificationConfiguration : IEntityTypeConfiguration<Ter
                 glossModificationBuilder.Property(x => x.ModifyGlossId).HasConversion(x  => x.Value, x => new GlossId(x));
         
                 glossModificationBuilder.Property(x => x.TextOverride).HasMaxLength(64);
+                glossModificationBuilder.Property(x => x.IsUnmatched).HasDefaultValue(false);
             });
             
             modificationBuilder.OwnsMany(x => x.GlossRemovals, glossRemovalBuilder =>
@@ -98,6 +101,7 @@ public sealed class TermModificationConfiguration : IEntityTypeConfiguration<Ter
                 
                 glossRemovalBuilder.HasKey("TermId", "OwnerId", "SenseId", nameof(GlossRemoval.RemoveGlossId));
                 glossRemovalBuilder.Property(x => x.RemoveGlossId).HasConversion(x  => x.Value, x => new GlossId(x));
+                glossRemovalBuilder.Property(x => x.IsUnmatched).HasDefaultValue(false);
             });
         });
 
@@ -108,6 +112,7 @@ public sealed class TermModificationConfiguration : IEntityTypeConfiguration<Ter
             
             removalBuilder.HasKey("TermId", "OwnerId", nameof(SenseRemoval.RemoveSenseId));
             removalBuilder.Property(x => x.RemoveSenseId).HasConversion(x => x.Value, x => new SenseId(x));
+            removalBuilder.Property(x => x.IsUnmatched).HasDefaultValue(false);
         });
     }
 }

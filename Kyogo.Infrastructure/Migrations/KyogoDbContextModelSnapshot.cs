@@ -724,7 +724,9 @@ namespace Kyogo.Infrastructure.Migrations
                                 .HasColumnName("common_override");
 
                             b1.Property<bool>("IsUnmatched")
+                                .ValueGeneratedOnAdd()
                                 .HasColumnType("boolean")
+                                .HasDefaultValue(false)
                                 .HasColumnName("is_unmatched");
 
                             b1.Property<string>("PartOfSpeechOverride")
@@ -811,7 +813,9 @@ namespace Kyogo.Infrastructure.Migrations
                                         .HasColumnName("modify_gloss_id");
 
                                     b2.Property<bool>("IsUnmatched")
+                                        .ValueGeneratedOnAdd()
                                         .HasColumnType("boolean")
+                                        .HasDefaultValue(false)
                                         .HasColumnName("is_unmatched");
 
                                     b2.Property<bool?>("PrimaryOverride")
@@ -852,7 +856,9 @@ namespace Kyogo.Infrastructure.Migrations
                                         .HasColumnName("remove_gloss_id");
 
                                     b2.Property<bool>("IsUnmatched")
+                                        .ValueGeneratedOnAdd()
                                         .HasColumnType("boolean")
+                                        .HasDefaultValue(false)
                                         .HasColumnName("is_unmatched");
 
                                     b2.HasKey("TermId", "OwnerId", "SenseId", "RemoveGlossId")
@@ -887,7 +893,9 @@ namespace Kyogo.Infrastructure.Migrations
                                 .HasColumnName("remove_sense_id");
 
                             b1.Property<bool>("IsUnmatched")
+                                .ValueGeneratedOnAdd()
                                 .HasColumnType("boolean")
+                                .HasDefaultValue(false)
                                 .HasColumnName("is_unmatched");
 
                             b1.HasKey("TermId", "OwnerId", "RemoveSenseId")
