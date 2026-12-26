@@ -30,6 +30,7 @@ builder.Services.AddAuthentication(options =>
         ValidateLifetime = true
     };
 });
+builder.Services.AddAuthorization();
 
 WebApplication app = builder.Build();
 
